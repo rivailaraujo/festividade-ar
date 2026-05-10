@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebAR - São Raimundo Nonato</title>
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.2/dist/mindar-image-aframe.prod.js"></script>
+    
+    <style>
+        body { margin: 0; overflow: hidden; }
+        /* Estilo para o indicador de carregamento */
+        #scanning-overlay {
+            display: flex; align-items: center; justify-content: center;
+            position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); color: white; z-index: 10;
+            font-family: sans-serif;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="scanning-overlay">Cuidando dos preparativos... Aponte para o cartaz!</div>
+
+    <a-scene 
+        mindar-image="imageTargetSrc: ./targets.mind; uiScanning: #scanning-overlay;" 
+        color-space="sRGB" 
+        renderer="colorManagement: true, physicallyCorrectLights" 
+        vr-mode-ui="enabled: false" 
+        device-orientation-permission-ui="enabled: false">
+      
+        <a-assets>
+            <img id="icon-info" src="https://cdn-icons-png.flaticon.com/512/189/189665.png">
+        </a-assets>
+
+        <a-camera position="0 0 0" look-controls="enabled: false">
+            <a-entity cursor="fuse: false; rayOrigin: mouse;" raycaster="far: 10000; objects: .clickable"></a-entity>
+        </a-camera>
+
+        <a-entity mindar-image-target="targetIndex: 0">
+            
+            <a-image 
+                id="botao-interativo"
+                class="clickable" 
+                src="#icon-info" 
+                position="0 0 0.1" 
+                width="0.3" height="0.3"
+                animation="property: scale; to: 1.1 1.1 1.1; dir: alternate; dur: 1000; loop: true"
+                click-handler>
+            </a-image>
+
+            <a-text 
+                value="Viva São Raimundo!" 
+                color="#8B4513" 
+                align="center" 
+                position="0 -0.4 0.1" 
+                width="2">
+            </a-text>
+
+        </a-entity>
+    </a-scene>
+
+    <script>
+        // Componente para lidar com o clique
+        AFRAME.registerComponent('click-handler', {
+            init: function () {
+                this.el.addEventListener('click', () => {
+                    // Aqui entra sua lógica de desenvolvedor (Redirect, API fetch, etc)
+                    alert("Interação detectada! Você pode abrir a programação ou um vídeo aqui.");
+                    // window.location.href = "https://sua-url-aqui.com";
+                });
+            }
+        });
+
+        // Esconde o overlay quando o alvo é encontrado
+        const sceneEl = document.querySelector('a-scene');
+        sceneEl.addEventListener("targetFound", event => {
+            console.log("Cartaz encontrado!");
+            document.querySelector('#scanning-overlay').classList.add('hidden');
+        });
+
+        sceneEl.addEventListener("targetLost", event => {
+            console.log("Sinal perdido.");
+        });
+    </script>
+</body>
+</html>
